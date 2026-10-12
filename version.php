@@ -29,5 +29,5 @@ $plugin->component    = 'repository_imagehub';
 $plugin->release      = '1.0.0';
 $plugin->version      = 2025082000;
 $plugin->requires     = 2024042200;
-$plugin->supported    = [404, 405];
+$plugin->supported    = [405, 502];
 $plugin->maturity     = MATURITY_STABLE;
