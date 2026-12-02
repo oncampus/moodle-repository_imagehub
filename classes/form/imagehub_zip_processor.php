@@ -26,11 +26,18 @@ use ZipArchive;
  * called while loading files for repository
  *
  * @package repository_imagehub
+ * @copyright 2025 oncampus GmbH
  * @author 2025 Ramona Rommel <ramona.rommel@oncampus.de>
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  *
  */
 class imagehub_zip_processor {
+    /**
+     * Extracts the web images of a zip file into the images file area of the repository.
+     *
+     * @param string $zipfilepath path of the zip file on disk
+     * @param int $itemid item id of the image source the files belong to
+     */
     public function extract_zip_to_filearea(string $zipfilepath, int $itemid): void {
         $fs = get_file_storage();
         $context = context_system::instance();

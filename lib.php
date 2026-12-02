@@ -547,7 +547,7 @@ class repository_imagehub extends repository {
                 $file->get_filename()
             ))
         ) {
-            // svgs werden sonst nicht angezeigt
+            // SVG files are copied unchanged as their own thumbnail, otherwise they are not displayed.
             if ($file->get_mimetype() === 'image/svg+xml') {
                 $record = [
                     'contextid' => $contextid,

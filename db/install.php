@@ -70,23 +70,27 @@ function xmldb_repository_imagehub_install() {
         ];
         $zipfile = $fs->create_file_from_pathname($filerec, $localzip);
         $packer->extract_to_storage($zipfile, $sysctx->id, 'repository_imagehub', 'images', $recordid, '/');
-        $zipfile->delete(); // ZIP entfernen
+        $zipfile->delete(); // ZIP entfernen.
     }
 
-    // Zone.Identifier-Reste entfernen
+    // Zone.Identifier-Reste entfernen.
     $files = $fs->get_area_files($sysctx->id, 'repository_imagehub', 'images', $recordid, 'id', false);
     foreach ($files as $f) {
-        if ($f->is_directory()) { continue; }
+        if ($f->is_directory()) {
+            continue;
+        }
         $name = $f->get_filename();
         $mime = $f->get_mimetype();
-        if (stripos($name, 'Zone.Identifier') !== false
+        if (
+            stripos($name, 'Zone.Identifier') !== false
             || stripos($name, 'Zone.Identifier:$DATA') !== false
-            || ($mime === 'text/plain' && preg_match('/zone\.identifier/i', $name))) {
+            || ($mime === 'text/plain' && preg_match('/zone\.identifier/i', $name))
+        ) {
             $f->delete();
         }
     }
 
-    // Repo automatisch aktivieren
+    // Repo automatisch aktivieren.
     $type = $DB->get_record('repository', ['type' => 'imagehub']);
     if (!$type) {
         // Fallback: Typ-Eintrag anlegen, falls noch nicht erstellt.
@@ -100,8 +104,11 @@ function xmldb_repository_imagehub_install() {
         $DB->set_field('repository', 'visible', 1, ['id' => $type->id]);
     }
 
-    $instanceid = $DB->get_field('repository_instances', 'id',
-        ['typeid' => $type->id, 'contextid' => $sysctx->id]);
+    $instanceid = $DB->get_field(
+        'repository_instances',
+        'id',
+        ['typeid' => $type->id, 'contextid' => $sysctx->id]
+    );
     if (!$instanceid) {
         $instanceid = $DB->insert_record('repository_instances', (object)[
             'typeid'       => $type->id,
@@ -123,5 +130,3 @@ function xmldb_repository_imagehub_install() {
     set_config('defaultsourceid', $recordid, 'repository_imagehub');
     return true;
 }
-
-
