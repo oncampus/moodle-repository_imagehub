@@ -547,7 +547,7 @@ class repository_imagehub extends repository {
                 $file->get_filename()
             ))
         ) {
-            // svgs werden sonst nicht angezeigt
+            // SVG files are copied unchanged as their own thumbnail, otherwise they are not displayed.
             if ($file->get_mimetype() === 'image/svg+xml') {
                 $record = [
                     'contextid' => $contextid,
@@ -629,6 +629,7 @@ class repository_imagehub extends repository {
  */
 function repository_imagehub_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []): ?bool {
     require_login();
+    require_capability('repository/imagehub:view', context_system::instance());
     if ($context->contextlevel !== CONTEXT_SYSTEM) {
         return false;
     }
@@ -644,6 +645,12 @@ function repository_imagehub_pluginfile($course, $cm, $context, $filearea, $args
     $itemid = (int) array_shift($args);
     $filename = array_pop($args);
     $filepath = $args ? '/' . implode('/', $args) . '/' : '/';
+
+    if (!file_extension_in_typegroup($filename, 'web_image', true)) {
+        // Files imported before zip imports were limited to web images may still be non-image
+        // files. Block them here as well so they are not served inline from the site origin.
+        return false;
+    }
 
     $fs = get_file_storage();
     $file = $fs->get_file($context->id, 'repository_imagehub', $filearea, $itemid, $filepath, $filename);
